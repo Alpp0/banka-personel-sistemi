@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/.vs/
+**/.git-local-backup/
+**/*.csproj.user
+**/appsettings*.json
+/.tmp-build/
+/tmp-build/
+/tmp/
+/output/

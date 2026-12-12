@@ -1,0 +1,197 @@
+<section class="panel-shell">
+  <aside class="sidebar">
+    <button class="brand-box" type="button" (click)="goDashboard()">
+      <div class="brand-logo">V</div>
+      <div>
+        <h2>Personel Paneli</h2>
+        <p>Banka İşlemleri</p>
+      </div>
+    </button>
+
+    <nav class="menu">
+      @for (item of menuItems; track item.label) {
+        @if (item.label !== 'Yönetim' || canManage) {
+          <div class="menu-group">
+            <button class="menu-button" type="button" (click)="toggleMenu(item)">
+              <span>{{ item.label }}</span>
+              <span class="arrow" [class.open]="item.open">▼</span>
+            </button>
+
+            @if (item.open) {
+              <div class="submenu">
+                @for (child of item.children; track child.route) {
+                  @if (canOpen(child)) {
+                    <a class="submenu-button" [routerLink]="child.route" routerLinkActive="active">
+                      {{ child.label }}
+                    </a>
+                  } @else {
+                    <button class="submenu-button disabled" type="button" disabled>
+                      {{ child.label }}
+                    </button>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <div class="topbar-head">
+        <button class="primary-btn" type="button" routerLink="/dashboard/musteri/yeni">
+          Yeni Müşteri Oluştur
+        </button>
+
+        <div class="topbar-user">
+          <div class="user-chip">
+            <span class="user-label">Personel</span>
+            <strong>{{ currentUserName }}</strong>
+          </div>
+
+          <button class="logout-btn" type="button" (click)="logout()">Çıkış</button>
+        </div>
+      </div>
+
+      <div class="search-card">
+        <div class="search-copy">
+          <span class="eyebrow">Müşteri İşlemleri</span>
+          <h3>T.C. ile Müşteri Oturumu Aç</h3>
+          <p>11 haneli kimlik numarasıyla müşteriyi seçip işlemlere devam et.</p>
+        </div>
+
+        <div class="search-form">
+          <input
+            id="tcknAra"
+            type="text"
+            maxlength="11"
+            [(ngModel)]="tckn"
+            placeholder="T.C. Kimlik No"
+          />
+
+          <button
+            class="verify-btn"
+            type="button"
+            (click)="searchCustomerByTckn()"
+            [disabled]="isSearchingCustomer"
+          >
+            {{ isSearchingCustomer ? 'Sorgulanıyor...' : 'Doğrula' }}
+          </button>
+
+          <button class="clear-btn" type="button" (click)="clearCustomer()">Temizle</button>
+        </div>
+
+        @if (customerSearchError) {
+          <p class="error-text">{{ customerSearchError }}</p>
+        }
+      </div>
+    </header>
+
+    <section class="summary-card">
+      <h3>Doğrulanan Müşteri</h3>
+
+      @if (selectedCustomer()) {
+        <div class="customer-box">
+          <p><strong>Ad Soyad:</strong> {{ selectedCustomer()?.adSoyad }}</p>
+          <p><strong>T.C.:</strong> {{ selectedCustomer()?.tcKimlikNo }}</p>
+          <p><strong>Müşteri No:</strong> {{ selectedCustomer()?.musteriNo || '-' }}</p>
+          <p><strong>E-Posta:</strong> {{ selectedCustomer()?.eposta || '-' }}</p>
+        </div>
+      } @else {
+        <p>{{ selectedCustomerText() }}</p>
+      }
+    </section>
+
+    @if (isOverviewRoute()) {
+      <section class="overview-shell">
+        <div class="overview-header">
+          <div>
+            <span class="eyebrow">Dashboard</span>
+            <h3>Operasyon Özeti</h3>
+            <p>Şube, müşteri ve hesap görünümünü tek ekranda izleyin.</p>
+          </div>
+        </div>
+
+        @if (overviewError) {
+          <p class="error-text">{{ overviewError }}</p>
+        } @else if (isLoadingOverview) {
+          <div class="overview-state">Dashboard verileri yükleniyor...</div>
+        } @else {
+          <div class="stats-grid">
+            @for (stat of dashboardStats; track stat.label) {
+              <article class="stat-card">
+                <span class="stat-label">{{ stat.label }}</span>
+                <strong class="stat-value">{{ stat.value }}</strong>
+                <p class="stat-note">{{ stat.note }}</p>
+              </article>
+            }
+          </div>
+
+          <div class="overview-grid">
+            <article class="overview-card">
+              <div class="card-head">
+                <h4>Şube Görünümü</h4>
+                <span>Aktif şubeler</span>
+              </div>
+              <div class="branch-summary">
+                <strong>{{ activeSubeler.length }}</strong>
+                <p>Toplam aktif şube sayısı</p>
+              </div>
+              <div class="branch-search">
+                <input
+                  type="text"
+                  [(ngModel)]="branchSearchTerm"
+                  placeholder="Şube adı, şehir veya ilçe ile ara"
+                />
+              </div>
+              <div class="branch-list">
+                @if (!branchSearchTerm.trim()) {
+                  <div class="branch-empty">
+                    Şube listesini görmek için ad, şehir veya ilçe bilgisiyle arama yapın.
+                  </div>
+                } @else if (filteredActiveSubeler.length === 0) {
+                  <div class="branch-empty">
+                    Aramanıza uygun aktif şube bulunamadı.
+                  </div>
+                } @else {
+                  @for (sube of filteredActiveSubeler; track sube.id) {
+                    <div class="branch-row">
+                      <div>
+                        <strong>{{ sube.subeAdi }}</strong>
+                        <p>{{ sube.sehir }} / {{ sube.ilce }}</p>
+                      </div>
+                      <span class="status-pill">Aktif</span>
+                    </div>
+                  }
+                }
+              </div>
+            </article>
+
+            <article class="overview-card">
+              <div class="card-head">
+                <h4>Hızlı Özet</h4>
+                <span>Bugünkü görünüm</span>
+              </div>
+              <div class="metric-stack">
+                @for (metric of highlightedMetrics; track metric.label) {
+                  <div class="metric-row">
+                    <span>{{ metric.label }}</span>
+                    <strong>{{ metric.value }}</strong>
+                  </div>
+                }
+              </div>
+            </article>
+          </div>
+        }
+      </section>
+    }
+
+    @if (!isOverviewRoute()) {
+      <section class="router-card">
+        <router-outlet></router-outlet>
+      </section>
+    }
+  </main>
+</section>

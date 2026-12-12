@@ -1,0 +1,129 @@
+.management-shell {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.page-header h2,
+.card-head h3 {
+  margin: 0;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.form-card,
+.table-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 1.25rem;
+}
+
+.form-card {
+  display: grid;
+  gap: 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+input {
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.action-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.primary-btn,
+.danger-btn,
+.ghost-btn,
+.secondary-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: #0f766e;
+  color: #fff;
+}
+
+.danger-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.subtle-danger-btn {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.secondary-btn {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.ghost-btn {
+  background: #eef2f7;
+  color: #334155;
+}
+
+.primary-btn:disabled,
+.danger-btn:disabled,
+.ghost-btn:disabled,
+.secondary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.error-text {
+  color: #b91c1c;
+}
+
+.success-text {
+  color: #047857;
+}
+
+.info-banner {
+  padding: 0.85rem 1rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}

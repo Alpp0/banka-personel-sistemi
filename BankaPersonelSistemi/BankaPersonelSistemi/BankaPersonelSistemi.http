@@ -1,0 +1,6 @@
+@BankaPersonelSistemi_HostAddress = http://localhost:5285
+
+GET {{BankaPersonelSistemi_HostAddress}}
+Accept: application/json
+
+###

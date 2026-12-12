@@ -1,0 +1,53 @@
+<section class="history-card">
+  <header class="section-head">
+    <span class="eyebrow">Para Transferi</span>
+    <h2>Transfer Geçmişi</h2>
+    <p>Seçilen hesaba ait gelen ve giden transferleri görüntüleyin.</p>
+  </header>
+
+  @if (errorMessage) { <p class="feedback error">{{ errorMessage }}</p> }
+
+  <div class="toolbar">
+    <select [formControl]="form.controls.hesapId" (change)="loadTransfers()">
+      <option [value]="0">Hesap seçin</option>
+      @for (hesap of hesaplar; track hesap.id) { <option [value]="hesap.id">{{ hesap.hesapNo }} · {{ hesap.iban }}</option> }
+    </select>
+    <button type="button" (click)="loadTransfers()" [disabled]="isLoading">Yenile</button>
+  </div>
+
+  @if (isLoading) {
+    <div class="state-card">Transfer geçmişi yükleniyor...</div>
+  } @else if (transferler.length === 0) {
+    <div class="state-card">Bu hesaba ait transfer bulunmuyor.</div>
+  } @else {
+    <div class="history-list">
+      @for (transfer of transferler; track transfer.id) {
+        <article class="transfer-row" [class.outgoing]="isOutgoing(transfer)">
+          <div class="direction">{{ isOutgoing(transfer) ? 'Giden' : 'Gelen' }}</div>
+          <div><strong>{{ transfer.transferTipi === 1 ? 'Havale' : 'EFT' }}</strong><span>{{ transfer.aciklama || 'Transfer işlemi' }}</span></div>
+          <div><strong>{{ isOutgoing(transfer) ? transfer.aliciIban : 'Alıcı hesabından' }}</strong><span>{{ transfer.islemTarihi | date:'dd.MM.yyyy HH:mm' }}</span></div>
+          <div class="amount-actions">
+            <strong class="amount">{{ isOutgoing(transfer) ? '-' : '+' }}{{ formatMoney(transfer.tutar) }}</strong>
+            <button type="button" class="detail-btn" (click)="showDetails(transfer)">Detay</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (selectedTransfer; as transfer) {
+    <div class="modal-backdrop" (click)="closeDetails()">
+      <section class="detail-modal" (click)="$event.stopPropagation()">
+        <div class="modal-head"><h3>Transfer Detayı</h3><button type="button" (click)="closeDetails()">Kapat</button></div>
+        <dl>
+          <div><dt>Gönderen hesap</dt><dd>{{ transfer.gonderenHesapNo || '-' }}</dd></div>
+          <div><dt>Hesap sahibi</dt><dd>{{ transfer.gonderenHesapSahibi || '-' }}</dd></div>
+          <div><dt>İşlem zamanı</dt><dd>{{ transfer.islemTarihi | date:'dd.MM.yyyy HH:mm' }}</dd></div>
+          <div><dt>İşlem türü</dt><dd>{{ transfer.transferTipi === 1 ? 'Havale' : 'EFT' }}</dd></div>
+          <div><dt>Tutar</dt><dd>{{ formatMoney(transfer.tutar) }}</dd></div>
+          <div class="detail-wide"><dt>Açıklama</dt><dd>{{ transfer.aciklama || 'Transfer işlemi' }}</dd></div>
+        </dl>
+      </section>
+    </div>
+  }
+</section>

@@ -1,0 +1,70 @@
+<section class="account-list-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Hesap İşlemleri</span>
+      <h2>Hesap Listesi</h2>
+      <p>{{ selectedCustomer()?.adSoyad }} müşterisine ait mevcut hesaplar.</p>
+    </div>
+
+    <button type="button" class="refresh-btn" (click)="refreshAccounts()" [disabled]="isLoading">
+      {{ isLoading ? 'Yenileniyor...' : 'Yenile' }}
+    </button>
+  </header>
+
+  @if (errorMessage) {
+    <p class="message error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="message success">{{ successMessage }}</p>
+  }
+
+  @if (isLoading) {
+    <div class="state-card">Hesaplar yükleniyor...</div>
+  } @else if (!errorMessage && accounts.length === 0) {
+    <div class="state-card">Bu müşteriye ait hesap bulunamadı.</div>
+  } @else if (accounts.length > 0) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hesap No</th>
+            <th>İBAN</th>
+            <th>Hesap Tipi</th>
+            <th>Döviz</th>
+            <th>Bakiye</th>
+            <th>Durum</th>
+            <th>Açılış Tarihi</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (account of accounts; track account.id) {
+            <tr>
+              <td>{{ account.hesapNo }}</td>
+              <td>{{ account.iban }}</td>
+              <td>{{ getHesapTipiLabel(account.hesapTipi) }}</td>
+              <td>{{ getDovizLabel(account.doviz) }}</td>
+              <td class="money">{{ formatMoney(account.bakiye, account.doviz) }}</td>
+              <td>
+                <span class="status">{{ getDurumLabel(account.hesapDurumu) }}</span>
+              </td>
+              <td>{{ formatDate(account.acilisTarihi) }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="delete-btn"
+                  (click)="deleteAccount(account)"
+                  [disabled]="deletingAccountId !== null"
+                >
+                  {{ deletingAccountId === account.id ? 'Siliniyor...' : 'Sil' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

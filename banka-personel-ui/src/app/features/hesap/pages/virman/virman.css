@@ -1,0 +1,38 @@
+.page,
+form {
+  display: grid;
+  gap: 14px;
+  color: #10294d;
+}
+.page h2,
+.page p {
+  margin: 0;
+}
+form {
+  max-width: 620px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-weight: 700;
+}
+input,
+select,
+button {
+  min-height: 42px;
+  border: 1px solid #d7deea;
+  border-radius: 7px;
+  padding: 0 10px;
+  font: inherit;
+}
+button {
+  border: 0;
+  background: #ffbe1a;
+  font-weight: 800;
+}
+.error {
+  color: #b42318;
+}
+.success {
+  color: #1f7a1f;
+}

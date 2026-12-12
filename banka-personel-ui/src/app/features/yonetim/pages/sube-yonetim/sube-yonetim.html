@@ -1,0 +1,113 @@
+<section class="management-shell">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Yönetim</span>
+      <h2>Şube Yönetimi</h2>
+      <p>Yeni şube ekleyin ve gerektiğinde şubeleri pasif duruma alın.</p>
+    </div>
+  </header>
+
+  @if (!canManage) {
+    <p class="error-text">
+      Bu alana erişmek için yönetim yetkisine sahip bir ünvanla giriş yapmalısınız.
+    </p>
+  } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
+      <label>
+        <span>Şube Adı</span>
+        <input type="text" formControlName="subeAdi" autocomplete="off" />
+      </label>
+
+      <label>
+        <span>Şehir</span>
+        <input type="text" formControlName="sehir" autocomplete="off" />
+      </label>
+
+      <label>
+        <span>İlçe</span>
+        <input type="text" formControlName="ilce" autocomplete="off" />
+      </label>
+
+      <button class="primary-btn" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Kaydediliyor...' : 'Şube Oluştur' }}
+      </button>
+    </form>
+  }
+
+  @if (errorMessage) {
+    <p class="error-text">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="success-text">{{ successMessage }}</p>
+  }
+
+  <section class="table-card">
+    <div class="card-head">
+      <h3>Kayıtlı Şubeler</h3>
+      <button
+        class="ghost-btn"
+        type="button"
+        (click)="reloadSubeler()"
+        [disabled]="isLoading || isRefreshing"
+      >
+        {{ isRefreshing ? 'Yenileniyor...' : 'Yenile' }}
+      </button>
+    </div>
+
+    @if (isLoading) {
+      <p>Şubeler yükleniyor...</p>
+    } @else if (subeler.length === 0) {
+      <p>Henüz kayıtlı şube bulunmuyor.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kod</th>
+              <th>Ad</th>
+              <th>Şehir</th>
+              <th>İlçe</th>
+              <th>Durum</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sube of subeler; track sube.id) {
+              <tr>
+                <td>{{ sube.subeKodu }}</td>
+                <td>{{ sube.subeAdi }}</td>
+                <td>{{ sube.sehir }}</td>
+                <td>{{ sube.ilce }}</td>
+                <td>{{ sube.aktifMi ? 'Aktif' : 'Pasif' }}</td>
+                <td>
+                  @if (canManage) {
+                    <div class="action-group">
+                      @if (sube.aktifMi) {
+                        <button class="danger-btn" type="button" (click)="deactivateSube(sube)">
+                          {{
+                            processingSubeId === sube.id && processingAction === 'deactivate'
+                              ? 'İşleniyor...'
+                              : 'Pasife Al'
+                          }}
+                        </button>
+                      } @else {
+                        <button class="secondary-btn" type="button" (click)="activateSube(sube)">
+                          {{
+                            processingSubeId === sube.id && processingAction === 'activate'
+                              ? 'İşleniyor...'
+                              : 'Aktif Et'
+                          }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

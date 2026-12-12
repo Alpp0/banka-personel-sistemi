@@ -1,0 +1,165 @@
+<section class="management-shell">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Yönetim</span>
+      <h2>Personel Yönetimi</h2>
+      <p>Yeni personel ekleyin, mevcut personeli izleyin ve gerekirse pasife alın.</p>
+    </div>
+  </header>
+
+  @if (!canManage) {
+    <p class="error-text">Bu alana erişmek için yönetim yetkisine sahip bir ünvanla giriş yapmalısınız.</p>
+  } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
+      <div class="grid">
+        <label>
+          <span>TCKN</span>
+          <input type="text" formControlName="tckn" maxlength="11" autocomplete="off" />
+        </label>
+
+        <label>
+          <span>Ad</span>
+          <input type="text" formControlName="ad" autocomplete="off" />
+        </label>
+
+        <label>
+          <span>Soyad</span>
+          <input type="text" formControlName="soyad" autocomplete="off" />
+        </label>
+
+        <label>
+          <span>Telefon</span>
+          <input type="text" formControlName="telefon" autocomplete="off" />
+        </label>
+
+        <label class="field-wide">
+          <span>E-posta</span>
+          <input type="email" formControlName="eposta" autocomplete="off" />
+        </label>
+
+        <label>
+          <span>Ünvan</span>
+          <select formControlName="unvanId">
+            <option [ngValue]="0">
+              {{ isLoadingUnvanlar ? 'Ünvanlar yükleniyor...' : 'Ünvan seçin' }}
+            </option>
+            @for (unvan of unvanlar; track unvan.id) {
+              <option [ngValue]="unvan.id">{{ unvan.unvanAdi }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Cinsiyet</span>
+          <select formControlName="cinsiyet">
+            <option value="Erkek">Erkek</option>
+            <option value="Kadın">Kadın</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Şube</span>
+          <select formControlName="subeId">
+            <option [ngValue]="0">
+              {{ isLoadingSubeler ? 'Şubeler yükleniyor...' : 'Şube seçin' }}
+            </option>
+            @for (sube of subeler; track sube.id) {
+              <option [ngValue]="sube.id">{{ sube.subeKodu }} - {{ sube.subeAdi }} - {{ sube.sehir }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field-wide">
+          <span>Şifre</span>
+          <input
+            type="password"
+            formControlName="sifre"
+            autocomplete="new-password"
+            maxlength="6"
+          />
+        </label>
+      </div>
+
+      <button class="primary-btn" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Kaydediliyor...' : 'Personel Oluştur' }}
+      </button>
+    </form>
+  }
+
+  @if (!isLoadingSubeler && subeler.length === 0) {
+    <p class="error-text">Aktif şube bulunamadı. Önce şube yönetiminden şube ekleyin.</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-text">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="success-text">{{ successMessage }}</p>
+  }
+
+  @if (actionMessage) {
+    <div class="info-banner">{{ actionMessage }}</div>
+  }
+
+  <section class="table-card">
+    <div class="card-head">
+      <h3>Personel Listesi</h3>
+    </div>
+
+    @if (isLoading) {
+      <p>Personeller yükleniyor...</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sicil</th>
+              <th>Ad Soyad</th>
+              <th>Ünvan</th>
+              <th>Şube</th>
+              <th>Durum</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (personel of personeller; track personel.id) {
+              <tr>
+                <td>{{ personel.sicilNo }}</td>
+                <td>{{ personel.ad }} {{ personel.soyad }}</td>
+                <td>{{ personel.unvanAdi }}</td>
+                <td>{{ personel.subeAdi }}</td>
+                <td>{{ personel.aktifMi ? 'Aktif' : 'Pasif' }}</td>
+                <td>
+                  @if (canManage && currentUser?.id !== personel.id) {
+                    <div class="action-group">
+                      @if (personel.aktifMi) {
+                        <button class="danger-btn" type="button" (click)="deletePersonel(personel)">
+                          {{ processingPersonelId === personel.id ? 'İşleniyor...' : 'Pasife Al' }}
+                        </button>
+                        <button
+                          class="danger-btn subtle-danger-btn"
+                          type="button"
+                          (click)="hardDeletePersonel(personel)"
+                        >
+                          Sil
+                        </button>
+                      } @else {
+                        <button class="secondary-btn" type="button" (click)="activatePersonel(personel)">
+                          {{ processingPersonelId === personel.id ? 'İşleniyor...' : 'Aktif Et' }}
+                        </button>
+                        <button class="danger-btn" type="button" (click)="hardDeletePersonel(personel)">
+                          {{ processingPersonelId === personel.id ? 'İşleniyor...' : 'Sil' }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

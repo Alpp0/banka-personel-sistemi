@@ -1,0 +1,26 @@
+<section class="page">
+  <h2>Virman</h2>
+  <p>Aynı müşteriye ait, aynı para birimindeki hesaplar arasında para aktarın.</p>
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+  @if (success) {
+    <p class="success">{{ success }}</p>
+  }
+  <form [formGroup]="f" (ngSubmit)="submit()">
+    <label
+      >Kaynak hesap<select formControlName="kaynakHesapId">
+        @for (a of hesaplar; track a.id) {
+          <option [value]="a.id">{{ a.hesapNo }} · {{ a.bakiye }}</option>
+        }
+      </select></label
+    ><label
+      >Hedef hesap<select formControlName="hedefHesapId">
+        @for (a of hesaplar; track a.id) {
+          <option [value]="a.id">{{ a.hesapNo }} · {{ a.bakiye }}</option>
+        }
+      </select></label
+    ><label>Tutar<input type="number" step=".01" formControlName="tutar" /></label
+    ><label>Açıklama<input formControlName="aciklama" /></label><button>Onayla</button>
+  </form>
+</section>

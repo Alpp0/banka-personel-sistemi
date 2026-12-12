@@ -1,0 +1,178 @@
+<section class="create-card">
+  <div class="card-header">
+    <div>
+      <h2>Yeni Müşteri Oluştur</h2>
+      <p>Müşteri bilgilerini doldurup kaydı tamamlayın.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="create-form">
+    <div class="grid two-col">
+      <label class="field">
+        <span>Müşteri Tipi</span>
+        <select formControlName="musteriTipi">
+          <option [ngValue]="1">Bireysel</option>
+          <option [ngValue]="2">Kurumsal</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Şube</span>
+        <select formControlName="subeId">
+          <option [ngValue]="0">Şube seçin</option>
+          @for (sube of subeler; track sube.id) {
+            <option [ngValue]="sube.id">{{ sube.subeAdi }} - {{ sube.sehir }}</option>
+          }
+        </select>
+        @if (form.controls.subeId.touched && form.controls.subeId.invalid) {
+          <small class="field-error">Şube seçimi zorunludur.</small>
+        }
+      </label>
+    </div>
+
+    @if (isBireysel) {
+      <div class="grid three-col">
+        <label class="field">
+          <span>T.C. Kimlik No</span>
+          <input type="text" formControlName="tckn" maxlength="11" />
+          @if (form.controls.tckn.touched && form.controls.tckn.hasError('duplicate')) {
+            <small class="field-error">{{ form.controls.tckn.getError('duplicate') }}</small>
+          } @else if (form.controls.tckn.touched && form.controls.tckn.invalid) {
+            <small class="field-error">11 haneli T.C. girin.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Ad</span>
+          <input type="text" formControlName="ad" />
+          @if (form.controls.ad.touched && form.controls.ad.invalid) {
+            <small class="field-error">Ad zorunludur.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Soyad</span>
+          <input type="text" formControlName="soyad" />
+          @if (form.controls.soyad.touched && form.controls.soyad.invalid) {
+            <small class="field-error">Soyad zorunludur.</small>
+          }
+        </label>
+      </div>
+
+      <div class="grid two-col">
+        <label class="field">
+          <span>Cinsiyet</span>
+          <select formControlName="cinsiyet">
+            <option [ngValue]="0">Seçiniz</option>
+            @for (option of cinsiyetler; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+          @if (form.controls.cinsiyet.touched && form.controls.cinsiyet.invalid) {
+            <small class="field-error">Cinsiyet seçimi zorunludur.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Doğum Tarihi</span>
+          <input type="date" formControlName="dogumTarihi" />
+        </label>
+      </div>
+    } @else {
+      <div class="grid two-col">
+        <label class="field">
+          <span>VKN</span>
+          <input type="text" formControlName="vkn" maxlength="10" />
+          @if (form.controls.vkn.touched && form.controls.vkn.hasError('duplicate')) {
+            <small class="field-error">{{ form.controls.vkn.getError('duplicate') }}</small>
+          } @else if (form.controls.vkn.touched && form.controls.vkn.invalid) {
+            <small class="field-error">10 haneli VKN girin.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Firma Ünvanı</span>
+          <input type="text" formControlName="firmaUnvani" />
+          @if (form.controls.firmaUnvani.touched && form.controls.firmaUnvani.invalid) {
+            <small class="field-error">Firma ünvanı zorunludur.</small>
+          }
+        </label>
+      </div>
+    }
+
+    <div class="grid two-col">
+      <label class="field">
+        <span>E-Posta</span>
+        <input type="email" formControlName="eposta" />
+        @if (form.controls.eposta.touched && form.controls.eposta.invalid) {
+          <small class="field-error">Geçerli bir e-posta girin.</small>
+        }
+      </label>
+    </div>
+
+    <div class="field phone-field">
+      <div class="phone-header">
+        <span>Telefonlar</span>
+        <button class="add-phone" type="button" (click)="addPhone()">Telefon Ekle</button>
+      </div>
+
+      <div formArrayName="telefonlar" class="phone-list">
+        @for (telefon of telefonlar.controls; track $index) {
+          <div class="phone-row" [formGroupName]="$index">
+            <input type="text" formControlName="telefonNo" placeholder="Telefon numarası" />
+
+            <label class="primary-choice">
+              <input
+                type="radio"
+                name="birincilTelefon"
+                [checked]="telefon.value.birincilMi"
+                (change)="setPrimaryPhone($index)"
+              />
+              <span>Birincil</span>
+            </label>
+
+            <button
+              class="remove-phone"
+              type="button"
+              (click)="removePhone($index)"
+              [disabled]="telefonlar.length === 1"
+            >
+              Sil
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="grid three-col">
+      <label class="field">
+        <span>İl</span>
+        <input type="text" formControlName="il" />
+      </label>
+
+      <label class="field">
+        <span>İlçe</span>
+        <input type="text" formControlName="ilce" />
+      </label>
+
+      <label class="field">
+        <span>Mahalle</span>
+        <input type="text" formControlName="mahalle" />
+      </label>
+    </div>
+
+    @if (errorMessage) {
+      <p class="message error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+      <p class="message success">{{ successMessage }}</p>
+    }
+
+    <div class="actions">
+      <button class="submit-btn" type="submit" [disabled]="isSubmitting || isLoadingSubeler">
+        {{ isSubmitting ? 'Kaydediliyor...' : 'Müşteriyi Kaydet' }}
+      </button>
+    </div>
+  </form>
+</section>

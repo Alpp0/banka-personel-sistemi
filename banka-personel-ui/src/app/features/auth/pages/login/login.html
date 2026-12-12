@@ -1,0 +1,66 @@
+<section class="login-shell">
+  <div class="bg-shape bg-shape-top"></div>
+  <div class="bg-shape bg-shape-bottom"></div>
+
+  <mat-card class="login-card">
+    <div class="brand-area">
+      <div class="brand-logo" aria-hidden="true">
+        <span>V</span>
+      </div>
+
+      <div class="brand-text">
+        <h1>VakıfBank</h1>
+        <h2>Personel Girişi</h2>
+        <p>Sicil numaranız ve şifreniz ile giriş yapın.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="submit()" class="login-form">
+      <div class="field-group">
+        <label for="sicilNo" class="field-label">Sicil Numarası</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>badge</mat-icon>
+          <input
+            id="sicilNo"
+            matInput
+            formControlName="sicilNo"
+            autocomplete="username"
+            placeholder="Sicil numaranızı girin"
+          />
+          @if (loginForm.controls['sicilNo'].touched && loginForm.controls['sicilNo'].invalid) {
+            <mat-error>Sicil numarası zorunludur.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="field-group">
+        <label for="sifre" class="field-label">Şifre</label>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            id="sifre"
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="sifre"
+            autocomplete="current-password"
+            placeholder="Şifrenizi girin"
+          />
+          <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (loginForm.controls['sifre'].touched && loginForm.controls['sifre'].invalid) {
+            <mat-error>Şifre zorunludur.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (errorMessage) {
+        <p class="error-text">{{ errorMessage }}</p>
+      }
+
+      <button mat-flat-button type="submit" class="submit-button" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Giriş Yapılıyor...' : 'Giriş Yap' }}
+      </button>
+    </form>
+  </mat-card>
+</section>

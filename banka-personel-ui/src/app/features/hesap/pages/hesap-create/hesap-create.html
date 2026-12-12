@@ -1,0 +1,80 @@
+<section class="hesap-card">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Hesap İşlemleri</span>
+      <h2>Seçili Müşteri İçin Hesap Aç</h2>
+      <p>Hesap türünü ve para birimini seçerek yeni hesap oluştur.</p>
+    </div>
+  </div>
+
+  <div class="customer-summary">
+    <div class="summary-item">
+      <span>Müşteri</span>
+      <strong>{{ selectedCustomer()?.adSoyad }}</strong>
+    </div>
+    <div class="summary-item">
+      <span>T.C.</span>
+      <strong>{{ selectedCustomer()?.tcKimlikNo }}</strong>
+    </div>
+    <div class="summary-item">
+      <span>Müşteri No</span>
+      <strong>{{ selectedCustomer()?.musteriNo || '-' }}</strong>
+    </div>
+    <div class="summary-item">
+      <span>İşlemi Açan Şube</span>
+      <strong>{{ currentUser?.subeId }}</strong>
+    </div>
+  </div>
+
+  <form class="hesap-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field-grid">
+      <label class="field-card">
+        <span>Hesap Türü</span>
+        <select formControlName="hesapTipi">
+          @for (tip of hesapTipleri; track tip.value) {
+            <option [ngValue]="tip.value">{{ tip.label }}</option>
+          }
+        </select>
+        <small>{{ hesapTipleri[form.controls.hesapTipi.value - 1]?.hint }}</small>
+      </label>
+
+      <label class="field-card">
+        <span>Para Birimi</span>
+        <select formControlName="doviz">
+          @for (doviz of dovizTipleri; track doviz.value) {
+            <option [ngValue]="doviz.value">{{ doviz.label }}</option>
+          }
+        </select>
+        <small>{{ dovizTipleri[form.controls.doviz.value - 1]?.hint }}</small>
+      </label>
+    </div>
+
+    @if (errorMessage) {
+      <p class="feedback error">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+      <p class="feedback success">{{ successMessage }}</p>
+    }
+
+    <div class="action-row">
+      <button class="submit-btn" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Hesap Açılıyor...' : 'Hesabı Aç' }}
+      </button>
+    </div>
+  </form>
+
+  @if (createdAccount) {
+    <section class="result-card">
+      <h3>Oluşturulan Hesap</h3>
+      <div class="result-grid">
+        <p><strong>Hesap No:</strong> {{ createdAccount.hesapNo }}</p>
+        <p><strong>IBAN:</strong> {{ createdAccount.iban }}</p>
+        <p><strong>Hesap Türü:</strong> {{ hesapTipleri[createdAccount.hesapTipi - 1]?.label }}</p>
+        <p><strong>Doviz:</strong> {{ dovizTipleri[createdAccount.doviz - 1]?.label }}</p>
+        <p><strong>Durum:</strong> {{ createdAccount.hesapDurumu === 1 ? 'Aktif' : 'Pasif' }}</p>
+        <p><strong>Bakiye:</strong> {{ createdAccount.bakiye }}</p>
+      </div>
+    </section>
+  }
+</section>

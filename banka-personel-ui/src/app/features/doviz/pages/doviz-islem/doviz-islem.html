@@ -1,0 +1,19 @@
+<section class="doviz-card">
+  @if (errorMessage || successMessage) {
+    <div class="operation-toast" [class.error-toast]="errorMessage" [class.success-toast]="successMessage" role="alert">
+      <strong>{{ errorMessage ? 'İşlem gerçekleştirilemedi' : 'İşlem başarılı' }}</strong>
+      <span>{{ errorMessage || successMessage }}</span>
+    </div>
+  }
+  <header><span>DÖVİZ İŞLEMİ</span><h2>{{ title }}</h2><p>@if(rates){USD alış {{rates.usdAlis}} · satış {{rates.usdSatis}} TL &nbsp; | &nbsp; EUR alış {{rates.eurAlis}} · satış {{rates.eurSatis}} TL}</p></header>
+  @if (errorMessage) { <p class="feedback error">{{ errorMessage }}</p> } @if (successMessage) { <p class="feedback success">{{ successMessage }}</p> }
+  @if (isLoading) { <div class="state">Hesaplar yükleniyor...</div> } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Kaynak hesap<select formControlName="kaynakHesapId" (change)="selectDefaults()"><option [value]="0">Hesap seçin</option>@for (h of sourceAccounts; track h.id) { <option [value]="h.id">{{ h.hesapNo }} · {{ money(h.bakiye, h.doviz) }}</option> }</select></label>
+      <label>Hedef hesap<select formControlName="hedefHesapId" (change)="selectDefaults()"><option [value]="0">Hesap seçin</option>@for (h of targetAccounts; track h.id) { <option [value]="h.id">{{ h.hesapNo }} · {{ money(h.bakiye, h.doviz) }}</option> }</select></label>
+      <label>{{ mode === 'al' ? 'Harcanacak TL tutarı' : 'Satılacak döviz tutarı' }}<input type="number" min="0.01" step="0.01" formControlName="tutar" /></label>
+      <div class="summary"><span>Kaynak hesap bakiyesi</span><strong>{{ selectedSource ? money(selectedSource.bakiye, selectedSource.doviz) : '-' }}</strong><span>İşlem sonrası kaynak bakiye</span><strong>{{ selectedSource ? money(kaynakSonrasi, selectedSource.doviz) : '-' }}</strong><span>Uygulanacak kur</span><strong>{{ kur ? (kur | number:'1.2-2') + ' TL' : '-' }}</strong><span>Hedef hesaba geçecek</span><strong>{{ kur && selectedTarget ? money(hedefTutar, selectedTarget.doviz) : '-' }}</strong><span>İşlem sonrası hedef bakiye</span><strong>{{ selectedTarget ? money(hedefSonrasi, selectedTarget.doviz) : '-' }}</strong></div>
+      <button type="submit" [disabled]="isSubmitting || !sourceAccounts.length || !targetAccounts.length">{{ isSubmitting ? 'İşleniyor...' : title }}</button>
+    </form>
+  }
+</section>

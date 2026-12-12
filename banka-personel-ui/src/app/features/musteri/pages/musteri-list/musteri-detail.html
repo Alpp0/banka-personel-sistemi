@@ -1,0 +1,165 @@
+<section class="detail">
+  <div class="header-row">
+    <h2>Müşteri Detayı</h2>
+    @if (detay && !isEditing) {
+      <button class="action-btn" type="button" (click)="startEdit()">Güncelle</button>
+    }
+  </div>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+  @if (successMessage) {
+    <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (detay; as m) {
+    @if (!isEditing) {
+      <div class="info">
+        <p><b>Ad Soyad:</b> {{ m.ad }} {{ m.soyad }}</p>
+        <p><b>T.C. / VKN:</b> {{ m.tckn || m.vkn || '-' }}</p>
+        <div class="phone-info">
+          <b>Telefon:</b>
+          @if (m.telefonlar.length) {
+            @for (telefon of m.telefonlar; track telefon.telefonNo) {
+              <span class="phone"
+                >{{ telefon.telefonNo }}
+                @if (telefon.birincilMi) {
+                  <em>Birincil</em>
+                }
+              </span>
+            }
+          } @else {
+            <span>-</span>
+          }
+        </div>
+        <p><b>E-posta:</b> {{ m.eposta || '-' }}</p>
+        <p><b>Adres:</b> {{ m.mahalle || '-' }}, {{ m.ilce || '-' }} / {{ m.il || '-' }}</p>
+        <p><b>Müşteri durumu:</b> {{ m.aktifMi ? 'Aktif' : 'Pasif' }}</p>
+        <p><b>Şube:</b> {{ m.subeAdi || '-' }}</p>
+      </div>
+    } @else {
+      <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="info">
+          @if (isBireysel) {
+            <label>
+              <span>Ad</span>
+              <input type="text" formControlName="ad" />
+            </label>
+            <label>
+              <span>Soyad</span>
+              <input type="text" formControlName="soyad" />
+            </label>
+            <label>
+              <span>Cinsiyet</span>
+              <select formControlName="cinsiyet">
+                <option [value]="0">Seçiniz</option>
+                @for (option of cinsiyetler; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+            </label>
+          } @else {
+            <label class="full-width">
+              <span>Firma Unvanı</span>
+              <input type="text" formControlName="firmaUnvani" />
+            </label>
+          }
+
+          <label>
+            <span>E-posta</span>
+            <input type="email" formControlName="eposta" />
+          </label>
+          <label>
+            <span>Doğum Tarihi</span>
+            <input type="date" formControlName="dogumTarihi" />
+          </label>
+          <label>
+            <span>İl</span>
+            <input type="text" formControlName="il" />
+          </label>
+          <label>
+            <span>İlçe</span>
+            <input type="text" formControlName="ilce" />
+          </label>
+          <label class="full-width">
+            <span>Mahalle / Adres</span>
+            <input type="text" formControlName="mahalle" />
+          </label>
+          <div class="full-width phone-editor">
+            <div class="phone-editor-header">
+              <span>Telefonlar</span>
+              <button class="ghost-btn" type="button" (click)="addPhone()">Telefon Ekle</button>
+            </div>
+            <div formArrayName="telefonlar" class="phone-list">
+              @for (telefon of telefonlar.controls; track $index) {
+                <div class="phone-row" [formGroupName]="$index">
+                  <input type="text" formControlName="telefonNo" placeholder="Telefon numarası" />
+                  <button class="ghost-btn" type="button" (click)="setPrimaryPhone($index)">
+                    {{ telefon.value.birincilMi ? 'Birincil' : 'Birincil Yap' }}
+                  </button>
+                  <button class="ghost-btn danger" type="button" (click)="removePhone($index)">
+                    Sil
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="action-btn" type="submit" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Kaydediliyor...' : 'Kaydet' }}
+          </button>
+          <button class="ghost-btn" type="button" (click)="cancelEdit()" [disabled]="isSubmitting">
+            Vazgeç
+          </button>
+        </div>
+      </form>
+    }
+  }
+
+  <h3>Hesaplar</h3>
+  @if (hesaplar.length) {
+    <table>
+      <tr>
+        <th>Hesap</th>
+        <th>IBAN</th>
+        <th>Bakiye</th>
+        <th>Durum</th>
+      </tr>
+      @for (h of hesaplar; track h.id) {
+        <tr>
+          <td>{{ h.hesapNo }}</td>
+          <td>{{ h.iban }}</td>
+          <td>{{ money(h.bakiye, h.doviz) }}</td>
+          <td>{{ durum(h.hesapDurumu) }}</td>
+        </tr>
+      }
+    </table>
+  } @else {
+    <p class="empty">Bu müşteriye ait hesap bulunmuyor.</p>
+  }
+
+  <h3>Son Hareketler</h3>
+  @if (hareketler.length) {
+    <table>
+      <tr>
+        <th>Tarih</th>
+        <th>İşlem</th>
+        <th>Tutar</th>
+        <th>Açıklama</th>
+      </tr>
+      @for (x of hareketler; track x.id) {
+        <tr>
+          <td>{{ x.islemTarihi | date: 'dd.MM.yyyy HH:mm' }}</td>
+          <td>{{ x.islemTipi }}</td>
+          <td>{{ x.tutar }}</td>
+          <td>{{ x.aciklama }}</td>
+        </tr>
+      }
+    </table>
+  } @else {
+    <p class="empty">Gösterilecek hesap hareketi bulunmuyor.</p>
+  }
+</section>

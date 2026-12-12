@@ -1,0 +1,184 @@
+.detail {
+  display: grid;
+  gap: 16px;
+  color: #10294d;
+}
+
+.detail h2,
+.detail h3 {
+  margin: 0;
+}
+
+.header-row,
+.form-actions,
+.phone-editor-header,
+.phone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.info,
+.edit-form .info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow: visible;
+  padding: 16px;
+  background: #f7f9fc;
+  border: 1px solid #dfe6f1;
+  border-radius: 10px;
+}
+
+.info p,
+.phone-info {
+  margin: 0;
+}
+
+.phone-info,
+.phone-editor,
+.phone-list {
+  display: grid;
+  gap: 8px;
+}
+
+.phone {
+  display: block;
+}
+
+.phone em {
+  margin-left: 6px;
+  color: #55749a;
+  font-size: 0.82em;
+  font-style: normal;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  position: relative;
+  overflow: visible;
+}
+
+label span,
+.phone-editor-header span {
+  color: #33506f;
+}
+
+input,
+select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #10294d;
+}
+
+select {
+  min-height: 44px;
+  appearance: auto;
+  -webkit-appearance: menulist;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.action-btn,
+.ghost-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.action-btn {
+  background: #0f5cc0;
+  color: #fff;
+}
+
+.action-btn:disabled,
+.ghost-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.ghost-btn {
+  background: #e8eef7;
+  color: #20456d;
+}
+
+.ghost-btn.danger {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.phone-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.phone-row .ghost-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.success {
+  color: #067647;
+}
+
+.error {
+  color: #b42318;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th,
+td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  background: #f1f5f9;
+}
+
+.empty {
+  margin: 0;
+  padding: 14px;
+  background: #f7f9fc;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+@media (max-width: 700px) {
+  .info,
+  .edit-form .info {
+    grid-template-columns: 1fr;
+  }
+
+  .header-row,
+  .form-actions,
+  .phone-editor-header,
+  .phone-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  table {
+    font-size: 13px;
+  }
+}

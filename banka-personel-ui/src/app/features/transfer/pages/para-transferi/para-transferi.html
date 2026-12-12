@@ -1,0 +1,74 @@
+<section class="transfer-card">
+  <header class="section-head">
+    <span class="eyebrow">Para Transferi</span>
+    <h2>Havale / EFT</h2>
+    <p>{{ selectedCustomer()?.adSoyad }} müşterisinin hesabından transfer yapın. Günlük toplam limit: 50.000 TL.</p>
+  </header>
+
+  @if (errorMessage) {
+    <p class="feedback error">{{ errorMessage }}</p>
+  }
+  @if (successMessage) {
+    <p class="feedback success">{{ successMessage }}</p>
+  }
+
+  @if (isLoadingAccounts) {
+    <div class="state-card">Hesaplar yükleniyor...</div>
+  } @else {
+    <form class="transfer-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="field-grid">
+        <label class="field-card field-wide">Gönderen hesap
+          <select formControlName="gonderenHesapId">
+            <option [value]="0">Hesap seçin</option>
+        @for (h of hesaplar; track h.id) {
+              <option [value]="h.id">{{ h.hesapNo }} · {{ h.iban }} · {{ formatMoney(h.bakiye, h.doviz) }}</option>
+        }
+          </select>
+        </label>
+        <label class="field-card">İşlem türü
+          <select formControlName="transferTipi">
+        <option [value]="1">Havale</option>
+        <option [value]="2">EFT</option>
+          </select>
+        </label>
+        <label class="field-card">Tutar
+          <input type="number" min="0.01" step="0.01" formControlName="tutar" />
+        </label>
+        <label class="field-card field-wide">Alıcı IBAN
+          <div class="iban-search">
+            <input formControlName="aliciIban" placeholder="TR ile başlayan 26 karakterli IBAN" />
+            <button class="secondary-btn" type="button" (click)="find()" [disabled]="isFindingRecipient">
+              {{ isFindingRecipient ? 'Sorgulanıyor...' : 'Sorgula' }}
+            </button>
+          </div>
+        </label>
+        <label class="field-card field-wide">Açıklama
+          <textarea rows="3" formControlName="aciklama" placeholder="İsteğe bağlı açıklama"></textarea>
+        </label>
+      </div>
+
+      @if (alici) {
+        <div class="recipient-card">
+          <span>Alıcı hesap doğrulandı</span>
+          <strong>{{ alici.hesapNo }}</strong>
+          <small>{{ alici.iban }} · {{ formatMoney(alici.bakiye, alici.doviz) }}</small>
+        </div>
+      }
+
+      <div class="action-row">
+        <button
+          class="secondary-btn"
+          type="button"
+          (click)="loadAccounts()"
+          [disabled]="isLoadingAccounts"
+        >Yenile</button>
+        <button class="submit-btn" type="submit" [disabled]="isSubmitting || !alici || hesaplar.length === 0">
+          {{ isSubmitting ? 'İşlem yapılıyor...' : 'Onayla' }}
+        </button>
+      </div>
+    </form>
+  }
+  @if (showConfirmation && selectedSender && alici) {
+    <div class="confirm-overlay"><section class="confirm-box"><h3>İşlem Özeti</h3><p><b>Gönderen:</b> {{selectedSender.hesapNo}} · {{formatMoney(selectedSender.bakiye,selectedSender.doviz)}}</p><p><b>Alıcı:</b> {{alici.iban}}</p><p><b>Tutar:</b> {{formatMoney(form.controls.tutar.value,selectedSender.doviz)}}</p><p><b>Komisyon:</b> 0,00 TL</p><p><b>Günlük kalan limit:</b> {{dailyRemaining}} TL</p><p><b>İşlemi yapan:</b> {{currentUser?.ad}} {{currentUser?.soyad}}</p><div><button class="secondary-btn" (click)="cancelConfirmation()">Vazgeç</button><button class="submit-btn" (click)="submit()">İşlemi Onayla</button></div></section></div>
+  }
+</section>

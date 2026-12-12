@@ -1,0 +1,41 @@
+<section class="page">
+  <h2>Hesap Hareketleri</h2>
+  @if (hesaplar.length) {
+    <div class="filters">
+      <select [(ngModel)]="hesapId" (change)="load()">
+        @for (a of hesaplar; track a.id) {
+          <option [value]="a.id">{{ a.hesapNo }} · {{ a.iban }}</option>
+        }</select
+      ><input type="date" [(ngModel)]="baslangic" /><input type="date" [(ngModel)]="bitis" /><button
+        (click)="load()"
+      >
+        Yenile
+      </button>
+    </div>
+    <table>
+      <tr>
+        <th>Tarih</th>
+        <th>İşlem</th>
+        <th>Tutar</th>
+        <th>İşlem sonrası bakiye</th>
+        <th>Açıklama</th>
+        <th>Personel</th>
+      </tr>
+      @for (x of filtered; track x.id) {
+        <tr>
+          <td>{{ x.islemTarihi | date: 'dd.MM.yyyy HH:mm' }}</td>
+          <td>{{ x.islemTipi }}</td>
+          <td>{{ x.tutar }}</td>
+          <td>{{ x.bakiyeSonrasi }}</td>
+          <td>{{ x.aciklama }}</td>
+          <td>{{ x.personelAdi || '-' }}</td>
+        </tr>
+      }
+    </table>
+  } @else {
+    <p class="empty">Bu müşteriye ait hesap bulunmadığı için hareket gösterilemiyor.</p>
+  }
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+</section>
