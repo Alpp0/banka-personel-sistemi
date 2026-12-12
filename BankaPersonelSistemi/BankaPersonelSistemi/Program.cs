@@ -33,7 +33,8 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddDbContext<BankaDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("DefaultConnection bağlantı ayarı bulunamadı.")));
 
 builder.Services.AddScoped<IMusteriService, MusteriService>();
 builder.Services.AddScoped<IHesapService, HesapService>();

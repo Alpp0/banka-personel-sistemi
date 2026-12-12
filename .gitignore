@@ -6,7 +6,9 @@
 **/.vs/
 **/.git-local-backup/
 **/*.csproj.user
-**/appsettings*.json
+**/appsettings.json
+**/appsettings.Development.json
+!**/appsettings.example.json
 /.tmp-build/
 /tmp-build/
 /tmp/
